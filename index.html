@@ -1,0 +1,2127 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0a0b0e" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Rutina Pro" />
+  <title>Rutina Pro — Entrenamiento Personal</title>
+  <style>
+    /* =========================================
+       VARIABLES Y ESTILOS BASE (MOBILE-FIRST)
+       ========================================= */
+    :root {
+      --bg-main: #0a0b0e;
+      --bg-card: #14161c;
+      --bg-input: #1e222b;
+      --bg-input-hover: #262b37;
+      --border-subtle: #282d3a;
+      --text-primary: #f5f7fa;
+      --text-secondary: #9ca3af;
+      --text-muted: #6b7280;
+      --accent-green: #22c55e;
+      --accent-green-dark: #16a34a;
+      --accent-green-bg: rgba(34, 197, 94, 0.14);
+      --accent-amber: #f59e0b;
+      --accent-amber-dark: #d97706;
+      --accent-amber-bg: rgba(245, 158, 11, 0.14);
+      --danger: #ef4444;
+      --danger-bg: rgba(239, 68, 68, 0.14);
+      --radius-lg: 16px;
+      --radius-md: 12px;
+      --radius-sm: 8px;
+      --shadow-card: 0 4px 16px rgba(0, 0, 0, 0.35);
+      --font-sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg-main);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      font-size: 16px;
+      line-height: 1.4;
+      overflow-x: hidden;
+      min-height: 100vh;
+    }
+
+    body {
+      padding-bottom: 130px; /* Espacio para temporizador flotante y scroll cómodo */
+    }
+
+    button, input, textarea {
+      font-family: inherit;
+      color: inherit;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      background: none;
+      touch-action: manipulation;
+    }
+
+    /* =========================================
+       HEADER FIJO Y NAVEGACIÓN POR PESTAÑAS
+       ========================================= */
+    .sticky-header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(10, 11, 14, 0.94);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border-subtle);
+      padding: 12px 14px 10px;
+    }
+
+    .header-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+      max-width: 680px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+
+    .app-brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .app-logo {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background: linear-gradient(135deg, var(--accent-green), #10b981);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 15px;
+      color: #052e16;
+      flex-shrink: 0;
+    }
+
+    .app-title {
+      font-size: 1.05rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      margin: 0;
+    }
+
+    .last-trained-pill {
+      font-size: 0.75rem;
+      color: var(--text-secondary);
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      padding: 4px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .last-trained-pill strong {
+      color: var(--accent-green);
+      font-weight: 700;
+    }
+
+    .tabs-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      max-width: 680px;
+      margin: 0 auto;
+    }
+
+    .tab-btn {
+      position: relative;
+      min-height: 56px;
+      padding: 8px 6px;
+      border-radius: var(--radius-md);
+      background: var(--bg-card);
+      border: 1.5px solid var(--border-subtle);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      transition: all 0.18s ease;
+      text-align: center;
+    }
+
+    .tab-btn .tab-day {
+      font-size: 0.95rem;
+      font-weight: 800;
+      color: var(--text-primary);
+    }
+
+    .tab-btn .tab-sub {
+      font-size: 0.68rem;
+      color: var(--text-secondary);
+      line-height: 1.15;
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .tab-btn.active {
+      background: #1b2230;
+      border-color: var(--accent-green);
+      box-shadow: 0 0 0 1px rgba(34, 197, 94, 0.25);
+    }
+
+    .tab-btn.active .tab-day {
+      color: var(--accent-green);
+    }
+
+    .tab-btn.suggested:not(.active) {
+      border-color: rgba(245, 158, 11, 0.55);
+    }
+
+    .suggested-badge {
+      position: absolute;
+      top: -8px;
+      right: 50%;
+      transform: translateX(50%);
+      background: var(--accent-amber);
+      color: #1c1002;
+      font-size: 0.62rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      padding: 2px 7px;
+      border-radius: 999px;
+      white-space: nowrap;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.4);
+    }
+
+    /* =========================================
+       CONTENEDOR PRINCIPAL Y ENCABEZADO DEL DÍA
+       ========================================= */
+    .main-container {
+      max-width: 680px;
+      margin: 0 auto;
+      padding: 16px 14px 24px;
+    }
+
+    .day-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+      padding: 2px 2px;
+    }
+
+    .day-banner-info h2 {
+      margin: 0;
+      font-size: 1.2rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .day-banner-info p {
+      margin: 2px 0 0;
+      font-size: 0.82rem;
+      color: var(--text-secondary);
+    }
+
+    .day-progress-badge {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 6px 12px;
+      text-align: right;
+      flex-shrink: 0;
+    }
+
+    .day-progress-badge .prog-num {
+      font-size: 0.95rem;
+      font-weight: 800;
+      color: var(--accent-green);
+    }
+
+    .day-progress-badge .prog-lbl {
+      font-size: 0.68rem;
+      color: var(--text-secondary);
+      display: block;
+    }
+
+    /* =========================================
+       TARJETAS DE EJERCICIOS
+       ========================================= */
+    .exercises-list {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .exercise-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 14px;
+      box-shadow: var(--shadow-card);
+      transition: border-color 0.2s ease;
+    }
+
+    .exercise-card.all-done {
+      border-color: rgba(34, 197, 94, 0.55);
+    }
+
+    /* Cabecera editable del ejercicio */
+    .ex-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .ex-title-group {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .ex-name-input {
+      width: 100%;
+      background: transparent;
+      border: 1px solid transparent;
+      border-radius: var(--radius-sm);
+      padding: 4px 6px;
+      margin-left: -6px;
+      font-size: 1.08rem;
+      font-weight: 800;
+      color: var(--text-primary);
+      transition: background 0.15s, border-color 0.15s;
+    }
+
+    .ex-name-input:focus {
+      outline: none;
+      background: var(--bg-input);
+      border-color: var(--accent-green);
+    }
+
+    .ex-sub-input {
+      width: 100%;
+      background: transparent;
+      border: 1px solid transparent;
+      border-radius: var(--radius-sm);
+      padding: 2px 6px;
+      margin-left: -6px;
+      font-size: 0.82rem;
+      color: var(--text-secondary);
+      transition: background 0.15s, border-color 0.15s;
+    }
+
+    .ex-sub-input:focus {
+      outline: none;
+      background: var(--bg-input);
+      border-color: var(--border-subtle);
+      color: var(--text-primary);
+    }
+
+    .ex-delete-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: var(--radius-sm);
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1rem;
+      flex-shrink: 0;
+      transition: background 0.15s, color 0.15s;
+    }
+
+    .ex-delete-btn:hover, .ex-delete-btn:active {
+      background: var(--danger-bg);
+      color: var(--danger);
+    }
+
+    /* Confirmación inline de borrado */
+    .delete-confirm-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: var(--danger-bg);
+      border: 1px solid rgba(239, 68, 68, 0.4);
+      border-radius: var(--radius-md);
+      padding: 10px 12px;
+      margin-bottom: 12px;
+      font-size: 0.84rem;
+    }
+
+    .delete-confirm-actions {
+      display: flex;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .btn-mini-danger {
+      background: var(--danger);
+      color: #fff;
+      font-weight: 700;
+      font-size: 0.78rem;
+      padding: 8px 12px;
+      border-radius: var(--radius-sm);
+      min-height: 36px;
+    }
+
+    .btn-mini-ghost {
+      background: var(--bg-input);
+      color: var(--text-primary);
+      font-weight: 600;
+      font-size: 0.78rem;
+      padding: 8px 12px;
+      border-radius: var(--radius-sm);
+      min-height: 36px;
+    }
+
+    /* Grilla de parámetros (Peso, Series, Reps, Descanso) */
+    .params-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .param-box {
+      background: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 8px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .param-label {
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .param-label .rest-pretty {
+      color: var(--accent-amber);
+      font-weight: 700;
+      text-transform: none;
+    }
+
+    .stepper-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .step-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-primary);
+      font-size: 1.2rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: background 0.12s, transform 0.08s;
+    }
+
+    .step-btn:active {
+      background: var(--bg-input-hover);
+      transform: scale(0.94);
+    }
+
+    .param-input {
+      width: 100%;
+      min-width: 0;
+      height: 38px;
+      background: var(--bg-main);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      text-align: center;
+      font-size: 1rem;
+      font-weight: 800;
+      color: var(--text-primary);
+      padding: 0 4px;
+      -moz-appearance: textfield;
+    }
+
+    .param-input::-webkit-outer-spin-button,
+    .param-input::-webkit-inner-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+
+    .param-input:focus {
+      outline: none;
+      border-color: var(--accent-green);
+    }
+
+    /* =========================================
+       GRILLA DE SERIES TÁCTILES
+       ========================================= */
+    .sets-section-title {
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .sets-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    @media (min-width: 440px) {
+      .sets-grid {
+        grid-template-columns: repeat(4, 1fr);
+      }
+    }
+
+    .set-item {
+      background: var(--bg-input);
+      border: 1.5px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      transition: all 0.15s ease;
+    }
+
+    .set-item.done {
+      background: var(--accent-green-bg);
+      border-color: var(--accent-green);
+    }
+
+    .set-toggle-btn {
+      width: 100%;
+      min-height: 44px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 10px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      transition: all 0.15s ease;
+    }
+
+    .set-item.done .set-toggle-btn {
+      background: var(--accent-green);
+      border-color: var(--accent-green);
+      color: #052e16;
+    }
+
+    .set-check-icon {
+      font-size: 1rem;
+      font-weight: 900;
+    }
+
+    .set-reps-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      font-size: 0.74rem;
+      color: var(--text-secondary);
+    }
+
+    .set-item.done .set-reps-row {
+      color: #bbf7d0;
+    }
+
+    .set-reps-input {
+      width: 52px;
+      height: 32px;
+      background: var(--bg-main);
+      border: 1px solid var(--border-subtle);
+      border-radius: 6px;
+      text-align: center;
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      -moz-appearance: textfield;
+    }
+
+    .set-reps-input::-webkit-outer-spin-button,
+    .set-reps-input::-webkit-inner-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+
+    .set-item.done .set-reps-input {
+      border-color: rgba(34, 197, 94, 0.5);
+    }
+
+    /* Botón rápido de descanso tras completar serie */
+    .quick-rest-btn {
+      width: 100%;
+      min-height: 46px;
+      margin-bottom: 12px;
+      border-radius: var(--radius-md);
+      background: linear-gradient(135deg, rgba(34, 197, 94, 0.2), rgba(16, 185, 129, 0.12));
+      border: 1.5px solid var(--accent-green);
+      color: #dcfce7;
+      font-size: 0.92rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      animation: fadeSlideIn 0.2s ease;
+    }
+
+    .quick-rest-btn:active {
+      transform: scale(0.98);
+    }
+
+    /* Notas del ejercicio */
+    .ex-notes-input {
+      width: 100%;
+      min-height: 42px;
+      background: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      padding: 8px 10px;
+      font-size: 0.84rem;
+      color: var(--text-primary);
+      margin-bottom: 12px;
+    }
+
+    .ex-notes-input::placeholder {
+      color: var(--text-muted);
+    }
+
+    .ex-notes-input:focus {
+      outline: none;
+      border-color: var(--accent-green);
+    }
+
+    /* =========================================
+       SOBRECARGA PROGRESIVA (SUBIR NIVEL)
+       ========================================= */
+    .levelup-trigger-btn {
+      width: 100%;
+      min-height: 46px;
+      border-radius: var(--radius-md);
+      background: var(--accent-amber-bg);
+      border: 1.5px solid rgba(245, 158, 11, 0.55);
+      color: #fde68a;
+      font-size: 0.92rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: background 0.15s, transform 0.1s;
+    }
+
+    .levelup-trigger-btn:active {
+      transform: scale(0.98);
+      background: rgba(245, 158, 11, 0.24);
+    }
+
+    .levelup-panel {
+      margin-top: 10px;
+      background: #1b1914;
+      border: 1.5px solid var(--accent-amber);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      animation: fadeSlideIn 0.2s ease;
+    }
+
+    .levelup-mode-switch {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+
+    .levelup-mode-btn {
+      flex: 1;
+      min-height: 36px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-secondary);
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 6px 8px;
+    }
+
+    .levelup-mode-btn.active {
+      background: var(--accent-amber);
+      border-color: var(--accent-amber);
+      color: #1c1002;
+    }
+
+    .levelup-msg {
+      margin: 0 0 12px;
+      font-size: 0.92rem;
+      line-height: 1.45;
+      color: var(--text-primary);
+    }
+
+    .levelup-highlight {
+      color: var(--accent-amber);
+      font-weight: 800;
+    }
+
+    .levelup-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .btn-levelup-yes {
+      min-height: 46px;
+      border-radius: var(--radius-sm);
+      background: var(--accent-amber);
+      color: #1c1002;
+      font-size: 0.9rem;
+      font-weight: 800;
+    }
+
+    .btn-levelup-no {
+      min-height: 46px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-primary);
+      font-size: 0.9rem;
+      font-weight: 700;
+    }
+
+    /* =========================================
+       ACCIONES AL PIE DEL DÍA Y OBSERVACIONES
+       ========================================= */
+    .add-exercise-btn {
+      width: 100%;
+      min-height: 50px;
+      margin-top: 14px;
+      border-radius: var(--radius-md);
+      background: var(--bg-card);
+      border: 1.5px dashed var(--border-subtle);
+      color: var(--text-primary);
+      font-size: 0.95rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .add-exercise-btn:active {
+      background: var(--bg-input);
+    }
+
+    .day-notes-card {
+      margin-top: 16px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 14px;
+    }
+
+    .day-notes-card label {
+      display: block;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin-bottom: 8px;
+    }
+
+    .day-notes-textarea {
+      width: 100%;
+      min-height: 82px;
+      resize: vertical;
+      background: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      font-size: 0.9rem;
+      color: var(--text-primary);
+      line-height: 1.45;
+    }
+
+    .day-notes-textarea:focus {
+      outline: none;
+      border-color: var(--accent-green);
+    }
+
+    .finish-section {
+      margin-top: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .btn-finish-day {
+      width: 100%;
+      min-height: 54px;
+      border-radius: var(--radius-md);
+      background: var(--accent-green);
+      color: #052e16;
+      font-size: 1rem;
+      font-weight: 800;
+      box-shadow: 0 4px 16px rgba(34, 197, 94, 0.28);
+      transition: transform 0.1s;
+    }
+
+    .btn-finish-day:active {
+      transform: scale(0.98);
+      background: var(--accent-green-dark);
+    }
+
+    .finish-confirm-panel {
+      background: var(--bg-card);
+      border: 1.5px solid var(--accent-green);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      animation: fadeSlideIn 0.2s ease;
+    }
+
+    .finish-confirm-panel p {
+      margin: 0 0 12px;
+      font-size: 0.9rem;
+      color: var(--text-primary);
+    }
+
+    .finish-confirm-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .btn-clear-checks {
+      width: 100%;
+      min-height: 44px;
+      border-radius: var(--radius-md);
+      background: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-secondary);
+      font-size: 0.86rem;
+      font-weight: 600;
+    }
+
+    /* =========================================
+       PIE DE PÁGINA: RESTAURAR DE FÁBRICA
+       ========================================= */
+    .app-footer {
+      margin-top: 32px;
+      padding-top: 18px;
+      border-top: 1px solid var(--border-subtle);
+      text-align: center;
+    }
+
+    .factory-reset-btn {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      padding: 10px 14px;
+      border-radius: var(--radius-sm);
+      text-decoration: underline;
+    }
+
+    .factory-reset-box {
+      margin-top: 10px;
+      background: var(--danger-bg);
+      border: 1px solid rgba(239, 68, 68, 0.45);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      text-align: left;
+      animation: fadeSlideIn 0.2s ease;
+    }
+
+    .factory-reset-box p {
+      margin: 0 0 12px;
+      font-size: 0.86rem;
+      color: #fecaca;
+    }
+
+    .factory-reset-actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    .factory-reset-actions button {
+      flex: 1;
+      min-height: 44px;
+      border-radius: var(--radius-sm);
+      font-weight: 700;
+      font-size: 0.85rem;
+    }
+
+    /* =========================================
+       TEMPORIZADOR FLOTANTE DE DESCANSO
+       ========================================= */
+    .rest-timer-dock {
+      position: fixed;
+      left: 12px;
+      right: 12px;
+      bottom: 12px;
+      max-width: 656px;
+      margin: 0 auto;
+      z-index: 60;
+      background: #161922;
+      border: 1.5px solid var(--accent-green);
+      border-radius: var(--radius-lg);
+      padding: 12px 14px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.7);
+      display: none;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .rest-timer-dock.visible {
+      display: flex;
+      animation: fadeSlideIn 0.2s ease;
+    }
+
+    .rest-timer-dock.finished {
+      border-color: var(--accent-amber);
+      background: #231b0e;
+      animation: pulseAlert 0.9s infinite alternate;
+    }
+
+    .timer-top-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .timer-info {
+      min-width: 0;
+    }
+
+    .timer-ex-name {
+      font-size: 0.78rem;
+      color: var(--text-secondary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 210px;
+    }
+
+    .timer-digits {
+      font-size: 2rem;
+      font-weight: 900;
+      letter-spacing: 0.02em;
+      line-height: 1.05;
+      font-variant-numeric: tabular-nums;
+      color: var(--accent-green);
+    }
+
+    .rest-timer-dock.finished .timer-digits {
+      color: var(--accent-amber);
+    }
+
+    .timer-close-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-input);
+      color: var(--text-secondary);
+      font-size: 1.1rem;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    .timer-progress-track {
+      width: 100%;
+      height: 6px;
+      background: var(--bg-input);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .timer-progress-bar {
+      height: 100%;
+      background: var(--accent-green);
+      width: 100%;
+      transition: width 0.25s linear;
+    }
+
+    .rest-timer-dock.finished .timer-progress-bar {
+      background: var(--accent-amber);
+    }
+
+    .timer-controls {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+    }
+
+    .timer-ctrl-btn {
+      min-height: 42px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-primary);
+      font-size: 0.82rem;
+      font-weight: 700;
+    }
+
+    .timer-ctrl-btn.primary {
+      background: var(--accent-green);
+      border-color: var(--accent-green);
+      color: #052e16;
+    }
+
+    /* =========================================
+       TOAST DE NOTIFICACIÓN
+       ========================================= */
+    .toast {
+      position: fixed;
+      top: 18px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-20px);
+      z-index: 80;
+      background: #1f2937;
+      border: 1px solid var(--accent-green);
+      color: var(--text-primary);
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      max-width: 92vw;
+      text-align: center;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    @keyframes fadeSlideIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes pulseAlert {
+      from { box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.45); }
+      to { box-shadow: 0 0 0 10px rgba(245, 158, 11, 0); }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- BARRA SUPERIOR FIJA -->
+  <header class="sticky-header">
+    <div class="header-top">
+      <div class="app-brand">
+        <div class="app-logo">RP</div>
+        <h1 class="app-title">Rutina Pro</h1>
+      </div>
+      <div class="last-trained-pill" id="lastTrainedIndicator">
+        Último: <strong>Ninguno</strong>
+      </div>
+    </div>
+
+    <nav class="tabs-grid" id="dayTabs" aria-label="Días de entrenamiento">
+      <!-- Renderizado dinámico -->
+    </nav>
+  </header>
+
+  <!-- CONTENIDO PRINCIPAL -->
+  <main class="main-container" id="appMain">
+    <!-- Renderizado dinámico -->
+  </main>
+
+  <!-- TEMPORIZADOR DE DESCANSO FLOTANTE -->
+  <aside class="rest-timer-dock" id="restTimerDock" aria-live="polite">
+    <div class="timer-top-row">
+      <div class="timer-info">
+        <div class="timer-ex-name" id="timerExName">Descanso</div>
+        <div class="timer-digits" id="timerDigits">00:00</div>
+      </div>
+      <button type="button" class="timer-close-btn" id="timerCloseBtn" aria-label="Cerrar temporizador">✕</button>
+    </div>
+    <div class="timer-progress-track">
+      <div class="timer-progress-bar" id="timerProgressBar"></div>
+    </div>
+    <div class="timer-controls">
+      <button type="button" class="timer-ctrl-btn primary" id="timerPauseBtn">Pausar</button>
+      <button type="button" class="timer-ctrl-btn" id="timerResetBtn">Reiniciar</button>
+      <button type="button" class="timer-ctrl-btn" id="timerMinusBtn">-15s</button>
+      <button type="button" class="timer-ctrl-btn" id="timerPlusBtn">+15s</button>
+    </div>
+  </aside>
+
+  <!-- TOAST -->
+  <div class="toast" id="toastEl" role="status"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* =========================================
+         1. CONFIGURACIÓN Y RUTINA BASE DE FÁBRICA
+         ========================================= */
+      const STORAGE_KEY = 'rutina_pro_state_v1';
+
+      function createSetsArray(count, defaultReps) {
+        const sets = [];
+        for (let i = 0; i < count; i++) {
+          sets.push({ done: false, reps: defaultReps });
+        }
+        return sets;
+      }
+
+      function getDefaultState() {
+        return {
+          lastTrainedDay: null, // 'A', 'B', 'C' o null
+          activeDay: 'A',
+          days: {
+            A: {
+              id: 'A',
+              title: 'Día A',
+              subtitle: 'Pecho / Tren Superior',
+              nextDay: 'B',
+              dayNotes: '',
+              exercises: [
+                {
+                  id: 'ex_a1',
+                  name: 'Press de banco',
+                  group: 'Pecho',
+                  weight: 30,
+                  targetReps: 10,
+                  restSec: 120,
+                  notes: '',
+                  sets: createSetsArray(4, 10)
+                },
+                {
+                  id: 'ex_a2',
+                  name: 'Flexiones',
+                  group: 'Pecho',
+                  weight: 0,
+                  targetReps: 12,
+                  restSec: 90,
+                  notes: '',
+                  sets: createSetsArray(4, 12)
+                },
+                {
+                  id: 'ex_a3',
+                  name: 'Elevaciones laterales',
+                  group: 'Hombros / Deltoides',
+                  weight: 7.5,
+                  targetReps: 12,
+                  restSec: 60,
+                  notes: '',
+                  sets: createSetsArray(4, 12)
+                },
+                {
+                  id: 'ex_a4',
+                  name: 'Fondos en silla',
+                  group: 'Tríceps - con pesa entre las piernas',
+                  weight: 10,
+                  targetReps: 10,
+                  restSec: 90,
+                  notes: '',
+                  sets: createSetsArray(4, 10)
+                }
+              ]
+            },
+            B: {
+              id: 'B',
+              title: 'Día B',
+              subtitle: 'Espalda / Bíceps',
+              nextDay: 'C',
+              dayNotes: '',
+              exercises: [
+                {
+                  id: 'ex_b1',
+                  name: 'Dominadas australianas',
+                  group: 'Con toalla',
+                  weight: 0,
+                  targetReps: 12,
+                  restSec: 90,
+                  notes: '',
+                  sets: createSetsArray(4, 12)
+                },
+                {
+                  id: 'ex_b2',
+                  name: 'Dominadas normales',
+                  group: 'Espalda / Agarre',
+                  weight: 0,
+                  targetReps: 8,
+                  restSec: 120,
+                  notes: '',
+                  sets: createSetsArray(4, 8)
+                },
+                {
+                  id: 'ex_b3',
+                  name: 'Curl bíceps con barra',
+                  group: 'Bíceps',
+                  weight: 20,
+                  targetReps: 10,
+                  restSec: 75,
+                  notes: '',
+                  sets: createSetsArray(4, 10)
+                },
+                {
+                  id: 'ex_b4',
+                  name: 'Curl bíceps mancuernas',
+                  group: 'Agarre neutro',
+                  weight: 10,
+                  targetReps: 12,
+                  restSec: 60,
+                  notes: '',
+                  sets: createSetsArray(4, 12)
+                }
+              ]
+            },
+            C: {
+              id: 'C',
+              title: 'Día C',
+              subtitle: 'Piernas / Abdominales',
+              nextDay: 'A',
+              dayNotes: '',
+              exercises: [
+                {
+                  id: 'ex_c1',
+                  name: 'Sentadillas búlgaras',
+                  group: 'Piernas / Glúteos',
+                  weight: 15,
+                  targetReps: 10,
+                  restSec: 120,
+                  notes: '',
+                  sets: createSetsArray(4, 10)
+                },
+                {
+                  id: 'ex_c2',
+                  name: 'Elevación de talón',
+                  group: 'Con mochila - gemelos',
+                  weight: 15,
+                  targetReps: 15,
+                  restSec: 60,
+                  notes: '',
+                  sets: createSetsArray(4, 15)
+                },
+                {
+                  id: 'ex_c3',
+                  name: 'Abdominales silla del capitán',
+                  group: 'Core / Abdomen',
+                  weight: 0,
+                  targetReps: 15,
+                  restSec: 60,
+                  notes: '',
+                  sets: createSetsArray(4, 15)
+                },
+                {
+                  id: 'ex_c4',
+                  name: 'Abdominales normales',
+                  group: 'Abdomen',
+                  weight: 0,
+                  targetReps: 20,
+                  restSec: 45,
+                  notes: '',
+                  sets: createSetsArray(4, 20)
+                }
+              ]
+            }
+          }
+        };
+      }
+
+      /* =========================================
+         2. ESTADO EN MEMORIA Y PERSISTENCIA
+         ========================================= */
+      let state = loadState();
+
+      // Estado efímero de UI (no necesita persistir)
+      const uiState = {
+        deleteConfirmId: null,
+        levelUpOpenId: null,
+        levelUpMode: 'lastre', // 'lastre' | 'reps' (para peso 0)
+        quickRestExId: null,
+        finishConfirmOpen: false,
+        factoryResetStep: 0 // 0: oculto, 1: paso 1, 2: paso 2
+      };
+
+      function getSuggestedDay(lastDay) {
+        if (lastDay === 'A') return 'B';
+        if (lastDay === 'B') return 'C';
+        if (lastDay === 'C') return 'A';
+        return 'A';
+      }
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return getDefaultState();
+          const parsed = JSON.parse(raw);
+          if (!parsed || !parsed.days || !parsed.days.A || !parsed.days.B || !parsed.days.C) {
+            return getDefaultState();
+          }
+          // Al abrir la app, abrir por defecto el siguiente día sugerido
+          parsed.activeDay = getSuggestedDay(parsed.lastTrainedDay);
+          return parsed;
+        } catch (err) {
+          console.error('Error al cargar estado:', err);
+          return getDefaultState();
+        }
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (err) {
+          console.error('Error al guardar en localStorage:', err);
+        }
+      }
+
+      /* =========================================
+         3. UTILIDADES
+         ========================================= */
+      function formatSeconds(sec) {
+        const s = Math.max(0, Math.round(Number(sec) || 0));
+        const m = Math.floor(s / 60);
+        const r = s % 60;
+        return `${m}:${r < 10 ? '0' : ''}${r}`;
+      }
+
+      function formatWeight(w) {
+        const num = Number(w) || 0;
+        return Number.isInteger(num) ? String(num) : String(Math.round(num * 100) / 100);
+      }
+
+      function escapeHtml(str) {
+        return String(str || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      let toastTimer = null;
+      function showToast(msg) {
+        const el = document.getElementById('toastEl');
+        el.textContent = msg;
+        el.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          el.classList.remove('show');
+        }, 2600);
+      }
+
+      /* =========================================
+         4. LÓGICA DE SOBRECARGA PROGRESIVA
+         ========================================= */
+      function calculateProgression(ex, modeForZero) {
+        const currentWeight = Number(ex.weight) || 0;
+        const currentReps = Math.max(1, Math.round(Number(ex.targetReps) || 10));
+
+        if (currentWeight > 0) {
+          const weightIncrement = currentWeight >= 25 ? 5 : 2.5;
+          const newWeight = Math.round((currentWeight + weightIncrement) * 100) / 100;
+          let newReps = 8;
+          if (currentReps >= 16) {
+            newReps = 12;
+          } else if (currentReps >= 12 && currentReps <= 15) {
+            newReps = 8;
+          } else if (currentReps >= 9 && currentReps <= 11) {
+            newReps = 8;
+          } else {
+            newReps = 8;
+          }
+          return { newWeight, newReps };
+        } else {
+          // Peso corporal (0 kg)
+          if (modeForZero === 'reps') {
+            return {
+              newWeight: 0,
+              newReps: currentReps + 2
+            };
+          } else {
+            const addedWeight = currentReps >= 15 ? 5 : 2.5;
+            const newReps = currentReps >= 12 ? 10 : 8;
+            return {
+              newWeight: addedWeight,
+              newReps
+            };
+          }
+        }
+      }
+
+      /* =========================================
+         5. TEMPORIZADOR DE DESCANSO + WEB AUDIO
+         ========================================= */
+      const timer = {
+        totalSec: 0,
+        remainingSec: 0,
+        exName: '',
+        running: false,
+        intervalId: null
+      };
+
+      function playSoftBeep() {
+        try {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (!AudioCtx) return;
+          const ctx = new AudioCtx();
+          const now = ctx.currentTime;
+
+          // Dos pitidos suaves
+          [0, 0.25].forEach((offset) => {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(880, now + offset);
+            gain.gain.setValueAtTime(0.001, now + offset);
+            gain.gain.exponentialRampToValueAtTime(0.18, now + offset + 0.03);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + offset + 0.2);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(now + offset);
+            osc.stop(now + offset + 0.21);
+          });
+        } catch (e) {
+          // Ignorar si el navegador bloquea audio
+        }
+      }
+
+      function updateTimerUI() {
+        const dock = document.getElementById('restTimerDock');
+        const nameEl = document.getElementById('timerExName');
+        const digitsEl = document.getElementById('timerDigits');
+        const barEl = document.getElementById('timerProgressBar');
+        const pauseBtn = document.getElementById('timerPauseBtn');
+
+        nameEl.textContent = `Descanso · ${timer.exName}`;
+        digitsEl.textContent = formatSeconds(timer.remainingSec);
+
+        const pct = timer.totalSec > 0 ? Math.max(0, Math.min(100, (timer.remainingSec / timer.totalSec) * 100)) : 0;
+        barEl.style.width = `${pct}%`;
+
+        if (timer.remainingSec <= 0) {
+          dock.classList.add('finished');
+          pauseBtn.textContent = 'Listo';
+        } else {
+          dock.classList.remove('finished');
+          pauseBtn.textContent = timer.running ? 'Pausar' : 'Reanudar';
+        }
+      }
+
+      function startRestTimer(seconds, exName) {
+        clearInterval(timer.intervalId);
+        const sec = Math.max(5, Math.round(Number(seconds) || 60));
+        timer.totalSec = sec;
+        timer.remainingSec = sec;
+        timer.exName = exName || 'Ejercicio';
+        timer.running = true;
+
+        const dock = document.getElementById('restTimerDock');
+        dock.classList.add('visible');
+        dock.classList.remove('finished');
+        updateTimerUI();
+
+        timer.intervalId = setInterval(() => {
+          if (!timer.running) return;
+          timer.remainingSec -= 1;
+          if (timer.remainingSec <= 0) {
+            timer.remainingSec = 0;
+            timer.running = false;
+            clearInterval(timer.intervalId);
+            updateTimerUI();
+            playSoftBeep();
+            if (navigator.vibrate) {
+              navigator.vibrate([250, 120, 250]);
+            }
+            showToast('⏱️ ¡Descanso terminado! A por la siguiente serie.');
+          } else {
+            updateTimerUI();
+          }
+        }, 1000);
+      }
+
+      function closeRestTimer() {
+        clearInterval(timer.intervalId);
+        timer.running = false;
+        const dock = document.getElementById('restTimerDock');
+        dock.classList.remove('visible', 'finished');
+      }
+
+      document.getElementById('timerCloseBtn').addEventListener('click', closeRestTimer);
+
+      document.getElementById('timerPauseBtn').addEventListener('click', () => {
+        if (timer.remainingSec <= 0) {
+          closeRestTimer();
+          return;
+        }
+        timer.running = !timer.running;
+        updateTimerUI();
+      });
+
+      document.getElementById('timerResetBtn').addEventListener('click', () => {
+        startRestTimer(timer.totalSec, timer.exName);
+      });
+
+      document.getElementById('timerMinusBtn').addEventListener('click', () => {
+        timer.remainingSec = Math.max(0, timer.remainingSec - 15);
+        if (timer.remainingSec === 0) {
+          timer.running = false;
+          clearInterval(timer.intervalId);
+        }
+        updateTimerUI();
+      });
+
+      document.getElementById('timerPlusBtn').addEventListener('click', () => {
+        timer.remainingSec += 15;
+        if (timer.remainingSec > timer.totalSec) {
+          timer.totalSec = timer.remainingSec;
+        }
+        if (!timer.running) {
+          startRestTimer(timer.remainingSec, timer.exName);
+        } else {
+          updateTimerUI();
+        }
+      });
+
+      /* =========================================
+         6. RENDERIZADO DE LA INTERFAZ
+         ========================================= */
+      function renderHeader() {
+        const indicator = document.getElementById('lastTrainedIndicator');
+        if (state.lastTrainedDay) {
+          indicator.innerHTML = `Último: <strong>Día ${state.lastTrainedDay}</strong>`;
+        } else {
+          indicator.innerHTML = `Último: <strong>Ninguno</strong>`;
+        }
+
+        const suggested = getSuggestedDay(state.lastTrainedDay);
+        const tabsEl = document.getElementById('dayTabs');
+        const dayOrder = ['A', 'B', 'C'];
+
+        tabsEl.innerHTML = dayOrder.map((key) => {
+          const d = state.days[key];
+          const isActive = state.activeDay === key;
+          const isSuggested = suggested === key;
+          return `
+            <button
+              type="button"
+              class="tab-btn ${isActive ? 'active' : ''} ${isSuggested ? 'suggested' : ''}"
+              data-action="select-day"
+              data-day="${key}"
+            >
+              ${isSuggested ? '<span class="suggested-badge">Sugerido hoy</span>' : ''}
+              <span class="tab-day">${escapeHtml(d.title)}</span>
+              <span class="tab-sub">${escapeHtml(d.subtitle)}</span>
+            </button>
+          `;
+        }).join('');
+      }
+
+      function renderMain() {
+        const day = state.days[state.activeDay];
+        const mainEl = document.getElementById('appMain');
+
+        // Calcular progreso de series del día
+        let totalSets = 0;
+        let doneSets = 0;
+        day.exercises.forEach((ex) => {
+          totalSets += ex.sets.length;
+          ex.sets.forEach((s) => { if (s.done) doneSets++; });
+        });
+
+        const exercisesHtml = day.exercises.map((ex) => {
+          const allDone = ex.sets.length > 0 && ex.sets.every((s) => s.done);
+          const isDeleteOpen = uiState.deleteConfirmId === ex.id;
+          const isLevelUpOpen = uiState.levelUpOpenId === ex.id;
+          const showQuickRest = uiState.quickRestExId === ex.id;
+
+          let levelUpHtml = '';
+          if (isLevelUpOpen) {
+            const prog = calculateProgression(ex, uiState.levelUpMode);
+            const isZero = (Number(ex.weight) || 0) === 0;
+            levelUpHtml = `
+              <div class="levelup-panel">
+                ${isZero ? `
+                  <div class="levelup-mode-switch">
+                    <button type="button" class="levelup-mode-btn ${uiState.levelUpMode === 'lastre' ? 'active' : ''}" data-action="levelup-mode" data-ex-id="${ex.id}" data-mode="lastre">
+                      Con lastre (+${(Number(ex.targetReps) || 0) >= 15 ? '5' : '2.5'} kg)
+                    </button>
+                    <button type="button" class="levelup-mode-btn ${uiState.levelUpMode === 'reps' ? 'active' : ''}" data-action="levelup-mode" data-ex-id="${ex.id}" data-mode="reps">
+                      Sin lastre (+2 reps)
+                    </button>
+                  </div>
+                ` : ''}
+                <p class="levelup-msg">
+                  Ya dominás <strong>${formatWeight(ex.weight)} kg x ${ex.targetReps} reps</strong>. Para el próximo entreno te recomiendo pasar a:
+                  <span class="levelup-highlight">${formatWeight(prog.newWeight)} kg x ${prog.newReps} reps</span>. ¿Actualizar rutina?
+                </p>
+                <div class="levelup-actions">
+                  <button type="button" class="btn-levelup-yes" data-action="confirm-levelup" data-ex-id="${ex.id}">Sí, actualizar</button>
+                  <button type="button" class="btn-levelup-no" data-action="cancel-levelup">No, mantener</button>
+                </div>
+              </div>
+            `;
+          }
+
+          const setsHtml = ex.sets.map((s, idx) => `
+            <div class="set-item ${s.done ? 'done' : ''}">
+              <button type="button" class="set-toggle-btn" data-action="toggle-set" data-ex-id="${ex.id}" data-set-idx="${idx}">
+                <span>Serie ${idx + 1}</span>
+                <span class="set-check-icon">${s.done ? '✓' : '○'}</span>
+              </button>
+              <div class="set-reps-row">
+                <span>Reps:</span>
+                <input
+                  type="number"
+                  inputmode="numeric"
+                  min="0"
+                  max="200"
+                  class="set-reps-input"
+                  value="${s.reps}"
+                  data-field="set-reps"
+                  data-ex-id="${ex.id}"
+                  data-set-idx="${idx}"
+                  aria-label="Repeticiones de la serie ${idx + 1}"
+                />
+              </div>
+            </div>
+          `).join('');
+
+          return `
+            <article class="exercise-card ${allDone ? 'all-done' : ''}" data-ex-id="${ex.id}">
+              <div class="ex-header">
+                <div class="ex-title-group">
+                  <input
+                    type="text"
+                    class="ex-name-input"
+                    value="${escapeHtml(ex.name)}"
+                    placeholder="Nombre del ejercicio"
+                    data-field="name"
+                    data-ex-id="${ex.id}"
+                  />
+                  <input
+                    type="text"
+                    class="ex-sub-input"
+                    value="${escapeHtml(ex.group)}"
+                    placeholder="Grupo muscular / detalle"
+                    data-field="group"
+                    data-ex-id="${ex.id}"
+                  />
+                </div>
+                <button type="button" class="ex-delete-btn" data-action="ask-delete" data-ex-id="${ex.id}" title="Eliminar ejercicio" aria-label="Eliminar ejercicio">🗑️</button>
+              </div>
+
+              ${isDeleteOpen ? `
+                <div class="delete-confirm-bar">
+                  <span>¿Eliminar este ejercicio?</span>
+                  <div class="delete-confirm-actions">
+                    <button type="button" class="btn-mini-danger" data-action="confirm-delete" data-ex-id="${ex.id}">Eliminar</button>
+                    <button type="button" class="btn-mini-ghost" data-action="cancel-delete">Cancelar</button>
+                  </div>
+                </div>
+              ` : ''}
+
+              <div class="params-grid">
+                <!-- Peso -->
+                <div class="param-box">
+                  <div class="param-label"><span>Peso / Lastre (kg)</span></div>
+                  <div class="stepper-row">
+                    <button type="button" class="step-btn" data-action="step-weight" data-ex-id="${ex.id}" data-delta="-2.5">−</button>
+                    <input type="number" step="0.5" min="0" inputmode="decimal" class="param-input" value="${formatWeight(ex.weight)}" data-field="weight" data-ex-id="${ex.id}" aria-label="Peso en kg" />
+                    <button type="button" class="step-btn" data-action="step-weight" data-ex-id="${ex.id}" data-delta="2.5">+</button>
+                  </div>
+                </div>
+
+                <!-- Series -->
+                <div class="param-box">
+                  <div class="param-label"><span>Series</span></div>
+                  <div class="stepper-row">
+                    <button type="button" class="step-btn" data-action="step-sets" data-ex-id="${ex.id}" data-delta="-1">−</button>
+                    <input type="number" min="1" max="12" inputmode="numeric" class="param-input" value="${ex.sets.length}" readonly aria-label="Cantidad de series" />
+                    <button type="button" class="step-btn" data-action="step-sets" data-ex-id="${ex.id}" data-delta="1">+</button>
+                  </div>
+                </div>
+
+                <!-- Reps objetivo -->
+                <div class="param-box">
+                  <div class="param-label"><span>Reps objetivo</span></div>
+                  <div class="stepper-row">
+                    <button type="button" class="step-btn" data-action="step-reps" data-ex-id="${ex.id}" data-delta="-1">−</button>
+                    <input type="number" min="1" max="200" inputmode="numeric" class="param-input" value="${ex.targetReps}" data-field="targetReps" data-ex-id="${ex.id}" aria-label="Repeticiones objetivo" />
+                    <button type="button" class="step-btn" data-action="step-reps" data-ex-id="${ex.id}" data-delta="1">+</button>
+                  </div>
+                </div>
+
+                <!-- Descanso -->
+                <div class="param-box">
+                  <div class="param-label">
+                    <span>Descanso (seg)</span>
+                    <span class="rest-pretty">${formatSeconds(ex.restSec)}</span>
+                  </div>
+                  <div class="stepper-row">
+                    <button type="button" class="step-btn" data-action="step-rest" data-ex-id="${ex.id}" data-delta="-15">−</button>
+                    <input type="number" min="10" max="600" step="5" inputmode="numeric" class="param-input" value="${ex.restSec}" data-field="restSec" data-ex-id="${ex.id}" aria-label="Descanso en segundos" />
+                    <button type="button" class="step-btn" data-action="step-rest" data-ex-id="${ex.id}" data-delta="15">+</button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="sets-section-title">
+                <span>Registro de series</span>
+                <span>${ex.sets.filter(s => s.done).length}/${ex.sets.length} hechas</span>
+              </div>
+
+              <div class="sets-grid">
+                ${setsHtml}
+              </div>
+
+              ${showQuickRest ? `
+                <button type="button" class="quick-rest-btn" data-action="start-rest" data-ex-id="${ex.id}">
+                  ⏱️ Iniciar descanso (${formatSeconds(ex.restSec)})
+                </button>
+              ` : ''}
+
+              <input
+                type="text"
+                class="ex-notes-input"
+                value="${escapeHtml(ex.notes)}"
+                placeholder="Notas / Progreso de este ejercicio..."
+                data-field="notes"
+                data-ex-id="${ex.id}"
+              />
+
+              <button type="button" class="levelup-trigger-btn" data-action="toggle-levelup" data-ex-id="${ex.id}">
+                🚀 Subir nivel / Aumentar peso
+              </button>
+
+              ${levelUpHtml}
+            </article>
+          `;
+        }).join('');
+
+        mainEl.innerHTML = `
+          <section class="day-banner">
+            <div class="day-banner-info">
+              <h2>${escapeHtml(day.title)} — ${escapeHtml(day.subtitle)}</h2>
+              <p>Siguiente sugerido: Día ${day.nextDay}</p>
+            </div>
+            <div class="day-progress-badge">
+              <span class="prog-num">${doneSets}/${totalSets}</span>
+              <span class="prog-lbl">series</span>
+            </div>
+          </section>
+
+          <section class="exercises-list">
+            ${exercisesHtml}
+          </section>
+
+          <button type="button" class="add-exercise-btn" data-action="add-exercise">
+            + Agregar ejercicio al ${escapeHtml(day.title)}
+          </button>
+
+          <section class="day-notes-card">
+            <label for="dayNotesInput">Observaciones generales del ${escapeHtml(day.title)}</label>
+            <textarea
+              id="dayNotesInput"
+              class="day-notes-textarea"
+              placeholder="Ej. Energía de hoy, molestias, sensaciones generales..."
+              data-field="dayNotes"
+            >${escapeHtml(day.dayNotes)}</textarea>
+          </section>
+
+          <section class="finish-section">
+            <button type="button" class="btn-finish-day" data-action="ask-finish-day">
+              ✅ Finalizar entreno del ${escapeHtml(day.title)}
+            </button>
+
+            ${uiState.finishConfirmOpen ? `
+              <div class="finish-confirm-panel">
+                <p>Se registrará el <strong>${escapeHtml(day.title)}</strong> como último entrenado (próximo sugerido: <strong>Día ${day.nextDay}</strong>). ¿Querés limpiar las series tildadas de hoy para la próxima sesión?</p>
+                <div class="finish-confirm-actions">
+                  <button type="button" class="btn-levelup-yes" style="background: var(--accent-green); color: #052e16;" data-action="confirm-finish-day" data-clear="yes">Sí, limpiar tildes</button>
+                  <button type="button" class="btn-levelup-no" data-action="confirm-finish-day" data-clear="no">No, dejarlas</button>
+                </div>
+              </div>
+            ` : ''}
+
+            <button type="button" class="btn-clear-checks" data-action="clear-day-checks">
+              Limpiar tildes del ${escapeHtml(day.title)}
+            </button>
+          </section>
+
+          <footer class="app-footer">
+            <button type="button" class="factory-reset-btn" data-action="factory-reset-step1">
+              Restaurar rutina de fábrica
+            </button>
+
+            ${uiState.factoryResetStep === 1 ? `
+              <div class="factory-reset-box">
+                <p><strong>Paso 1 de 2:</strong> Esto borrará todos tus pesos actualizados, notas y cambios, volviendo a la rutina inicial de fábrica. ¿Continuar?</p>
+                <div class="factory-reset-actions">
+                  <button type="button" class="btn-mini-danger" data-action="factory-reset-step2">Sí, continuar</button>
+                  <button type="button" class="btn-mini-ghost" data-action="factory-reset-cancel">Cancelar</button>
+                </div>
+              </div>
+            ` : ''}
+
+            ${uiState.factoryResetStep === 2 ? `
+              <div class="factory-reset-box">
+                <p><strong>Paso 2 de 2 (Confirmación final):</strong> ¿Estás seguro de restaurar todo a cero? Esta acción no se puede deshacer.</p>
+                <div class="factory-reset-actions">
+                  <button type="button" class="btn-mini-danger" data-action="factory-reset-confirm">Restaurar ahora</button>
+                  <button type="button" class="btn-mini-ghost" data-action="factory-reset-cancel">Cancelar</button>
+                </div>
+              </div>
+            ` : ''}
+          </footer>
+        `;
+      }
+
+      function renderAll() {
+        renderHeader();
+        renderMain();
+      }
+
+      /* =========================================
+         7. MANEJO DE EVENTOS (DELEGACIÓN)
+         ========================================= */
+      function findExercise(exId) {
+        return state.days[state.activeDay].exercises.find((e) => e.id === exId);
+      }
+
+      // Clics en pestañas
+      document.getElementById('dayTabs').addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-action="select-day"]');
+        if (!btn) return;
+        const dayKey = btn.dataset.day;
+        if (dayKey && state.days[dayKey]) {
+          state.activeDay = dayKey;
+          uiState.deleteConfirmId = null;
+          uiState.levelUpOpenId = null;
+          uiState.quickRestExId = null;
+          uiState.finishConfirmOpen = false;
+          uiState.factoryResetStep = 0;
+          saveState();
+          renderAll();
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+      });
+
+      // Clics en el contenido principal
+      document.getElementById('appMain').addEventListener('click', (e) => {
+        const target = e.target.closest('[data-action]');
+        if (!target) return;
+
+        const action = target.dataset.action;
+        const exId = target.dataset.exId;
+        const day = state.days[state.activeDay];
+
+        if (action === 'toggle-set') {
+          const ex = findExercise(exId);
+          const idx = Number(target.dataset.setIdx);
+          if (!ex || !ex.sets[idx]) return;
+
+          const wasDone = ex.sets[idx].done;
+          ex.sets[idx].done = !wasDone;
+          if (ex.sets[idx].done) {
+            if (!ex.sets[idx].reps) ex.sets[idx].reps = ex.targetReps;
+            uiState.quickRestExId = ex.id;
+          }
+          saveState();
+          renderMain();
+          return;
+        }
+
+        if (action === 'start-rest') {
+          const ex = findExercise(exId);
+          if (!ex) return;
+          startRestTimer(ex.restSec, ex.name);
+          return;
+        }
+
+        if (action === 'step-weight') {
+          const ex = findExercise(exId);
+          if (!ex) return;
+          const delta = Number(target.dataset.delta) || 0;
+          ex.weight = Math.max(0, Math.round(((Number(ex.weight) || 0) + delta) * 100) / 100);
+          saveState();
+          renderMain();
+          return;
+        }
+
+        if (action === 'step-sets') {
+          const ex = findExercise(exId);
+          if (!ex) return;
+          const delta = Number(target.dataset.delta) || 0;
+          if (delta > 0 && ex.sets.length < 12) {
+            ex.sets.push({ done: false, reps: ex.targetReps });
+          } else if (delta < 0 && ex.sets.length > 1) {
+            ex.sets.pop();
+          }
+          saveState();
+          renderMain();
+          return;
+        }
+
+        if (action === 'step-reps') {
+          const ex = findExercise(exId);
+          if (!ex) return;
+          const delta = Number(target.dataset.delta) || 0;
+          ex.targetReps = Math.max(1, (Number(ex.targetReps) || 1) + delta);
+          // Actualizar reps por defecto en series no completadas
+          ex.sets.forEach((s) => { if (!s.done) s.reps = ex.targetReps; });
+          saveState();
+          renderMain();
+          return;
+        }
+
+        if (action === 'step-rest') {
+          const ex = findExercise(exId);
+          if (!ex) return;
+          const delta = Number(target.dataset.delta) || 0;
+          ex.restSec = Math.max(10, (Number(ex.restSec) || 60) + delta);
+          saveState();
+          renderMain();
+          return;
+        }
+
+        if (action === 'ask-delete') {
+          uiState.deleteConfirmId = uiState.deleteConfirmId === exId ? null : exId;
+          renderMain();
+          return;
+        }
+
+        if (action === 'cancel-delete') {
+          uiState.deleteConfirmId = null;
+          renderMain();
+          return;
+        }
+
+        if (action === 'confirm-delete') {
+          day.exercises = day.exercises.filter((ex) => ex.id !== exId);
+          uiState.deleteConfirmId = null;
+          saveState();
+          renderMain();
+          showToast('Ejercicio eliminado');
+          return;
+        }
+
+        if (action === 'toggle-levelup') {
+          if (uiState.levelUpOpenId === exId) {
+            uiState.levelUpOpenId = null;
+          } else {
+            uiState.levelUpOpenId = exId;
+            uiState.levelUpMode = 'lastre';
+          }
+          renderMain();
+          return;
+        }
+
+        if (action === 'levelup-mode') {
+          uiState.levelUpMode = target.dataset.mode || 'lastre';
+          renderMain();
+          return;
+        }
+
+        if (action === 'cancel-levelup') {
+          uiState.levelUpOpenId = null;
+          renderMain();
+          return;
+        }
+
+        if (action === 'confirm-levelup') {
+          const ex = findExercise(exId);
+          if (!ex) return;
+          const prog = calculateProgression(ex, uiState.levelUpMode);
+          ex.weight = prog.newWeight;
+          ex.targetReps = prog.newReps;
+          ex.sets = createSetsArray(ex.sets.length, prog.newReps);
+          uiState.levelUpOpenId = null;
+          if (uiState.quickRestExId === exId) uiState.quickRestExId = null;
+          saveState();
+          renderMain();
+          showToast(`🚀 ¡Actualizado a ${formatWeight(prog.newWeight)} kg x ${prog.newReps} reps!`);
+          return;
+        }
+
+        if (action === 'add-exercise') {
+          const newId = 'ex_' + Date.now();
+          day.exercises.push({
+            id: newId,
+            name: 'Nuevo ejercicio',
+            group: 'Grupo muscular',
+            weight: 0,
+            targetReps: 10,
+            restSec: 90,
+            notes: '',
+            sets: createSetsArray(4, 10)
+          });
+          saveState();
+          renderMain();
+          showToast('Ejercicio agregado');
+          return;
+        }
+
+        if (action === 'ask-finish-day') {
+          uiState.finishConfirmOpen = !uiState.finishConfirmOpen;
+          renderMain();
+          return;
+        }
+
+        if (action === 'confirm-finish-day') {
+          const shouldClear = target.dataset.clear === 'yes';
+          state.lastTrainedDay = state.activeDay;
+          if (shouldClear) {
+            day.exercises.forEach((ex) => {
+              ex.sets.forEach((s) => {
+                s.done = false;
+                s.reps = ex.targetReps;
+              });
+            });
+          }
+          uiState.finishConfirmOpen = false;
+          uiState.quickRestExId = null;
+          saveState();
+          renderAll();
+          showToast(`✅ ¡${day.title} finalizado! Próximo sugerido: Día ${day.nextDay}`);
+          return;
+        }
+
+        if (action === 'clear-day-checks') {
+          day.exercises.forEach((ex) => {
+            ex.sets.forEach((s) => {
+              s.done = false;
+              s.reps = ex.targetReps;
+            });
+          });
+          uiState.quickRestExId = null;
+          saveState();
+          renderMain();
+          showToast(`Tildes del ${day.title} limpiadas`);
+          return;
+        }
+
+        if (action === 'factory-reset-step1') {
+          uiState.factoryResetStep = uiState.factoryResetStep === 0 ? 1 : 0;
+          renderMain();
+          return;
+        }
+
+        if (action === 'factory-reset-step2') {
+          uiState.factoryResetStep = 2;
+          renderMain();
+          return;
+        }
+
+        if (action === 'factory-reset-cancel') {
+          uiState.factoryResetStep = 0;
+          renderMain();
+          return;
+        }
+
+        if (action === 'factory-reset-confirm') {
+          state = getDefaultState();
+          uiState.deleteConfirmId = null;
+          uiState.levelUpOpenId = null;
+          uiState.quickRestExId = null;
+          uiState.finishConfirmOpen = false;
+          uiState.factoryResetStep = 0;
+          closeRestTimer();
+          saveState();
+          renderAll();
+          showToast('Rutina restaurada a los valores de fábrica');
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+          return;
+        }
+      });
+
+      // Guardado automático en tiempo real ante escritura (input)
+      document.getElementById('appMain').addEventListener('input', (e) => {
+        const el = e.target;
+        const field = el.dataset.field;
+        if (!field) return;
+
+        if (field === 'dayNotes') {
+          state.days[state.activeDay].dayNotes = el.value;
+          saveState();
+          return;
+        }
+
+        const exId = el.dataset.exId;
+        const ex = findExercise(exId);
+        if (!ex) return;
+
+        if (field === 'name') {
+          ex.name = el.value;
+        } else if (field === 'group') {
+          ex.group = el.value;
+        } else if (field === 'notes') {
+          ex.notes = el.value;
+        } else if (field === 'weight') {
+          const val = parseFloat(el.value);
+          ex.weight = isNaN(val) || val < 0 ? 0 : val;
+        } else if (field === 'targetReps') {
+          const val = parseInt(el.value, 10);
+          ex.targetReps = isNaN(val) || val < 1 ? 1 : val;
+        } else if (field === 'restSec') {
+          const val = parseInt(el.value, 10);
+          ex.restSec = isNaN(val) || val < 5 ? 5 : val;
+          // Actualizar etiqueta legible sin perder foco
+          const prettyEl = el.closest('.param-box')?.querySelector('.rest-pretty');
+          if (prettyEl) prettyEl.textContent = formatSeconds(ex.restSec);
+        } else if (field === 'set-reps') {
+          const idx = Number(el.dataset.setIdx);
+          const val = parseInt(el.value, 10);
+          if (ex.sets[idx]) {
+            ex.sets[idx].reps = isNaN(val) || val < 0 ? 0 : val;
+          }
+        }
+
+        saveState();
+      });
+
+      /* =========================================
+         8. INICIALIZACIÓN
+         ========================================= */
+      renderAll();
+    })();
+  </script>
+</body>
+</html>
